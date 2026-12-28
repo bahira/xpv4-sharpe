@@ -64,6 +64,10 @@ make xp_sharpe_cov && ./xp_sharpe_cov
 
 *(Also ASAN/UBSAN clean: `4/4 regimes exact == brute force`.)*
 
+### Real Market Benchmark (Yahoo Finance, 32 Assets)
+
+Evaluated on 500 aligned daily sessions (`2024-12-27 .. 2026-12-24`) across `32,768` clustered portfolios (`0` index rebuilds, `3.65 ms` build, rank-8 SVD explains `88.8–94.2%` variance, `4/4` regimes exact) in [`xeno-algebraic-jewels/bench/real_datasets/`](https://github.com/bahira/xeno-algebraic-jewels/tree/main/bench/real_datasets): `DISK_SVD` averages **`11.04×` vs brute force** (R0 `20.66×`, R2 `17.86×`, R3 honest boundary `0.97×`). Out-of-sample 30-day Sharpe confirms classic estimation-noise overfitting on unshrunk 90-day `μ̂` (`DISK_SVD −0.091` vs `Naive +0.217` vs `1/N +0.419`).
+
 ## License
 
 MIT.

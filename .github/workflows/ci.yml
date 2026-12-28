@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  c99-sanitizers:
+    name: ${{ matrix.cc }} (ASAN/UBSAN + -O3)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ASAN/UBSAN xp_sharpe_cov
+        run: |
+          ${{ matrix.cc }} -O2 -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined xp_sharpe_cov.c -o /tmp/xp_sharpe_cov_san -lm
+          /tmp/xp_sharpe_cov_san
+
+      - name: Release -O3 xp_sharpe_cov
+        run: |
+          ${{ matrix.cc }} -O3 -std=gnu11 -Wall -Wextra -Werror xp_sharpe_cov.c -o /tmp/xp_sharpe_cov_o3 -lm
+          /tmp/xp_sharpe_cov_o3
