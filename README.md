@@ -45,6 +45,25 @@ gcc -O3 -march=native -ffp-contract=off -fopenmp xp_sharpe.c -o xp_sharpe -lm
 
 Exits 0 when all 8 Sharpe optima match brute force (they do).
 
+## Multi-Regime Correlated Covariance Mode (`xp_sharpe_cov.c`)
+
+`xp_sharpe.c` indexes a static scalar volatility `-sigma_t`. **`xp_sharpe_cov.c`** (pure C99, zero external deps, MIT) indexes raw portfolio weights ONCE and answers arbitrary rank-`r` correlated market covariance regimes $\Sigma_k = M_k^\top M_k$ with **zero index rebuild**, using the joint spectral-norm lower bound $\|M_k w\|_2^2 \ge \max(0, \|M_k \mu\|_2 - \sigma_{\max}(M_k) R)^2$ (`DISK_SVD`, Jacobi SVD on $r \times r$ Gram; formally verified in [`xeno-algebraic-jewels/proofs/XenoAlgebraicJewels.lean`](https://github.com/bahira/xeno-algebraic-jewels/blob/main/proofs/XenoAlgebraicJewels.lean)).
+
+Measured on WSL Ubuntu `gcc 13.3 -O3 -march=native -Wall -Wextra -Werror` (`N = 65,536`, `D = 32`, `BS = 64`, `rank = 8`, single index build = **`8.21 ms`**, `0` rebuilds across 4 regimes):
+
+| Regime | BF (ms) | `SEP_BALL` (ms / blks) | `DISK_SVD` (ms / blks) | vs BF | vs `SEP_BALL` | Ratio | vs Naive | Exact? |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| 0 | 14.85 | 2.94 (`170/3072`) | **1.28** (`55/3072`) | **11.60×** | **2.30×** | 42.67 | 7.67× | YES |
+| 1 | 15.10 | 9.42 (`627/3072`) | **2.71** (`152/3072`) | **5.57×** | **3.48×** | 112.37 | 11.34× | YES |
+| 2 | 15.37 | 5.96 (`382/3072`) | **2.21** (`120/3072`) | **6.95×** | **2.70×** | 28.68 | 4.27× | YES |
+| 3 | 15.34 | 5.66 (`354/2048`) | **1.74** (`93/2048`) | **8.82×** | **3.25×** | 19.32 | 4.66× | YES |
+
+```bash
+make xp_sharpe_cov && ./xp_sharpe_cov
+```
+
+*(Also ASAN/UBSAN clean: `4/4 regimes exact == brute force`.)*
+
 ## License
 
 MIT.
